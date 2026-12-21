@@ -28,18 +28,16 @@ if (filterContainer && filterButtons.length > 0) {
 
     // Function to move highlight to active button
     function moveHighlight(button) {
-    const containerRect = filterContainer.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    
-    // Calculate relative position accounting for container padding
-    const containerPadding = 8; // 0.5rem = 8px
-    // clientLeft = the container's border width; the highlight is positioned
-    // inside the border, so subtract it to keep the gaps even on both sides
-    const left = buttonRect.left - containerRect.left - filterContainer.clientLeft;
-    const width = buttonRect.width;
-    
-    highlight.style.width = `${width}px`;
-    highlight.style.left = `${left}px`;
+        const containerRect = filterContainer.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+
+        // clientLeft = the container's border width (0 now, kept for safety)
+        const left = buttonRect.left - containerRect.left - filterContainer.clientLeft;
+        const width = buttonRect.width;
+
+        // The slide itself is a CSS transition on .filter-highlight
+        highlight.style.width = `${width}px`;
+        highlight.style.left = `${left}px`;
 }
 
     // Initialize highlight position on first active button
