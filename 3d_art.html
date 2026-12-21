@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Art &amp; Animation | Annabelle Sun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amarante&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Annabelle Sun</a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="3d_art.html" class="nav-link active">3D Art & Animation</a></li>
+                <li><a href="graphic.html" class="nav-link">Graphic Design</a></li>
+                <li><a href="illustration.html" class="nav-link">Illustration</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <main class="page-content">
+        <h1 class="page-title">3D Art & Animation</h1>
+
+        <!-- Filter System -->
+        <div class="filter-container">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="animation">Animation</button>
+            <button class="filter-btn" data-filter="3d-models">3D Models</button>
+            <button class="filter-btn" data-filter="games">Games</button>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="projects-grid">
+            <!-- Project 1 - Animation -->
+            <a href="hair_sim.html" class="project-card" data-category="animation">
+                <div class="project-media">
+                    <video loop muted>
+                        <source src="assets/projects/hair sim.mp4" type="video/mp4">
+                    </video>
+                    <img src="assets/projects/hair sim thumbnail.png" alt="Project 1">
+                    <div class="project-overlay">
+                        <span>Check Out the Project</span>
+                    </div>
+                </div>
+                <h3 class="project-title">Hair Simulation</h3>
+            </a>
+
+            <!-- Project 2 - 3D Models -->
+            <a href="reaction_ring.html" class="project-card" data-category="animation">
+                <div class="project-media">
+                     <video loop muted>
+                        <source src="assets/projects/reaction ring.mp4" type="video/mp4">
+                    </video>
+                    <img src="assets/projects/reaction ring thumbnail.png" alt="Project 2">
+                    <div class="project-overlay">
+                        <span>Check Out the Project</span>
+                    </div>
+                </div>
+                <h3 class="project-title">Reaction Ring</h3>
+            </a>
+
+            <!-- Project 3 - Games -->
+            <a href="project_template.html" class="project-card" data-category="games">
+                <div class="project-media">
+                    <video loop muted>
+                        <source src="assets/projects/project3-video.mp4" type="video/mp4">
+                    </video>
+                    <img src="assets/placeholder-project.jpg" alt="Project 3">
+                    <div class="project-overlay">
+                        <span>Check Out the Project</span>
+                    </div>
+                </div>
+                <h3 class="project-title">Insert text here</h3>
+            </a>
+
+            <!-- Project 4 - Animation -->
+            <a href="project_template.html" class="project-card" data-category="animation">
+                <div class="project-media">
+                    <img src="assets/placeholder-project.jpg" alt="Project 4">
+                    <div class="project-overlay">
+                        <span>Check Out the Project</span>
+                    </div>
+                </div>
+                <h3 class="project-title">Insert text here</h3>
+            </a>
+
+            <!-- Project 5 - 3D Models -->
+            <a href="project_template.html" class="project-card" data-category="3d-models">
+                <div class="project-media">
+                    <img src="assets/placeholder-project.jpg" alt="Project 5">
+                    <div class="project-overlay">
+                        <span>Check Out the Project</span>
+                    </div>
+                </div>
+                <h3 class="project-title">Insert text here</h3>
+            </a>
+
+            <!-- Project 6 - Games -->
+            <a href="project_template.html" class="project-card" data-category="games">
+                <div class="project-media">
+                    <img src="assets/placeholder-project.jpg" alt="Project 6">
+                    <div class="project-overlay">
+                        <span>Check Out the Project</span>
+                    </div>
+                </div>
+                <h3 class="project-title">Insert text here</h3>
+            </a>
+
+            <!-- Add more projects as needed -->
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
