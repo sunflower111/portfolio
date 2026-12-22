@@ -110,9 +110,32 @@ projectMediaElements.forEach(media => {
     }
 });
 
-// Lightbox for Illustration Page with Navigation
-const masonryItems = document.querySelectorAll('.masonry-item img');
-const lightbox = document.getElementById('lightbox');
+// Lightbox with navigation: used on the Illustration page and for the
+// "Breakdown with Photos" images on project pages
+const masonryItems = document.querySelectorAll('.masonry-item img, .project-breakdown-section .carousel-slide img');
+let lightbox = document.getElementById('lightbox');
+
+// Project pages don't have the lightbox in their HTML, so build it here
+if (!lightbox && masonryItems.length) {
+    lightbox = document.createElement('div');
+    lightbox.id = 'lightbox';
+    lightbox.className = 'lightbox';
+    lightbox.innerHTML = `
+        <span class="lightbox-close">&times;</span>
+        <button class="lightbox-arrow lightbox-prev" aria-label="Previous image">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <img class="lightbox-content" id="lightbox-img" alt="Full screen image">
+        <button class="lightbox-arrow lightbox-next" aria-label="Next image">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+    `;
+    document.body.appendChild(lightbox);
+}
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxClose = document.querySelector('.lightbox-close');
 const lightboxPrev = document.querySelector('.lightbox-prev');
@@ -396,3 +419,159 @@ if (scrollIndicator) {
 }
 
 
+
+
+// ========================================
+// PAGE-FLIP BOOK (used for the zine)
+// In the HTML, list the pages as <img> tags inside <div class="flipbook">,
+// in order. The first is the front cover and the last is the back cover; the
+// pages in between show as spreads. Use an even number of pages.
+// ========================================
+document.querySelectorAll('.flipbook').forEach(initFlipbook);
+
+function initFlipbook(root) {
+    const pages = Array.from(root.querySelectorAll('img')).map(img => ({
+        src: img.getAttribute('src'),
+        alt: img.getAttribute('alt') || ''
+    }));
+    if (pages.length < 2) return;
+
+    // Page shape comes from the cover image
+    const probe = new Image();
+    probe.onload = () => {
+        if (probe.naturalWidth && probe.naturalHeight) {
+            root.style.setProperty('--page-ratio', probe.naturalWidth / probe.naturalHeight);
+        }
+    };
+    probe.src = pages[0].src;
+
+    // With an odd number of pages the last one sits alone on the right
+    const lastIsAlone = pages.length % 2 === 1;
+    if (lastIsAlone) pages.push(null);
+
+    function makeFace(page, side, number) {
+        const face = document.createElement('div');
+        face.className = 'flipbook-face ' + side;
+        if (!page) {
+            face.classList.add('blank');
+            return face;
+        }
+        face.dataset.label = page.alt || ('Page ' + number);
+        const img = document.createElement('img');
+        img.alt = page.alt;
+        img.draggable = false;
+        img.addEventListener('error', () => face.classList.add('missing'));
+        img.src = page.src;
+        face.appendChild(img);
+        return face;
+    }
+
+    const book = document.createElement('div');
+    book.className = 'flipbook-book at-start';
+    const sheetCount = pages.length / 2;
+    const maxTurned = lastIsAlone ? sheetCount - 1 : sheetCount;
+    const sheets = [];
+
+    for (let i = 0; i < sheetCount; i++) {
+        const sheet = document.createElement('div');
+        sheet.className = 'flipbook-sheet';
+        sheet.appendChild(makeFace(pages[2 * i], 'front', 2 * i + 1));
+        sheet.appendChild(makeFace(pages[2 * i + 1], 'back', 2 * i + 2));
+        book.appendChild(sheet);
+        sheets.push(sheet);
+    }
+
+    root.innerHTML = '';
+    root.appendChild(book);
+    root.tabIndex = 0;
+    root.setAttribute('aria-label', 'Flip through the pages. Use the arrow keys or swipe.');
+
+    // Controls under the book
+    const controls = document.createElement('div');
+    controls.className = 'flipbook-controls';
+    controls.innerHTML = `
+        <button class="flipbook-btn flipbook-prev" aria-label="Previous pages">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span class="flipbook-status"></span>
+        <button class="flipbook-btn flipbook-next" aria-label="Next pages">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+    `;
+    root.insertAdjacentElement('afterend', controls);
+    const prevBtn = controls.querySelector('.flipbook-prev');
+    const nextBtn = controls.querySelector('.flipbook-next');
+    const status = controls.querySelector('.flipbook-status');
+
+    let turned = 0; // how many sheets have been flipped to the left
+
+    // Flipped sheets stack with the newest on top; the rest with the next one on top
+    function restack() {
+        sheets.forEach((sheet, i) => {
+            sheet.style.zIndex = i < turned ? i + 1 : sheetCount - i;
+        });
+    }
+
+    function updateUI() {
+        book.classList.toggle('at-start', turned === 0);
+        book.classList.toggle('at-end', turned === maxTurned && !lastIsAlone);
+        prevBtn.disabled = turned === 0;
+        nextBtn.disabled = turned === maxTurned;
+        if (turned === 0) {
+            status.textContent = 'Front cover';
+        } else if (turned === sheetCount) {
+            status.textContent = 'Back cover';
+        } else {
+            status.textContent = 'Pages ' + (2 * turned) + '\u2013' + (2 * turned + 1);
+        }
+    }
+
+    function turn(direction) {
+        const next = turned + direction;
+        if (next < 0 || next > maxTurned) return;
+        const sheet = sheets[direction > 0 ? turned : next];
+        sheet.style.zIndex = 1000;            // keep the turning page on top
+        sheet.classList.toggle('flipped', direction > 0);
+        turned = next;
+        updateUI();
+        setTimeout(restack, 950);
+    }
+
+    restack();
+    updateUI();
+
+    prevBtn.addEventListener('click', () => turn(-1));
+    nextBtn.addEventListener('click', () => turn(1));
+
+    // Click the book: left half goes back, right half goes forward
+    let swiped = false;
+    book.addEventListener('click', (e) => {
+        if (swiped) return;
+        if (turned === 0) { turn(1); return; }
+        if (turned === sheetCount) { turn(-1); return; }
+        const rect = book.getBoundingClientRect();
+        turn(e.clientX < rect.left + rect.width / 2 ? -1 : 1);
+    });
+
+    // Swipe on touch screens
+    let startX = null;
+    root.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 50) {
+            swiped = true;
+            turn(dx < 0 ? 1 : -1);
+            setTimeout(() => { swiped = false; }, 400);
+        }
+    });
+
+    // Arrow keys while the book is selected
+    root.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.stopPropagation(); // don't also move the Instagram carousel on this page
+            turn(e.key === 'ArrowRight' ? 1 : -1);
+        }
+    });
+}

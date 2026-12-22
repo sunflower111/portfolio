@@ -116,13 +116,14 @@ h1, h2, h3, h4, h5, h6 {
     pointer-events: none;
 }
 
-/* Film grain over the blue. Edit opacity to change how visible it is,
+/* Colored (chromatic) grain over the blue. To go back to black and white, add
+   %3CfeColorMatrix type='saturate' values='0'/%3E right after the feTurbulence tag. Edit opacity to change how visible it is,
    or baseFrequency in the url (higher = finer grain). */
 .page-bg::after {
     content: '';
     position: fixed;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 200px 200px;
     opacity: 0.12;
     z-index: -1;
@@ -553,7 +554,9 @@ h1, h2, h3, h4, h5, h6 {
     gap: 2rem;
     margin-bottom: 3rem;
     padding: 2rem;
-    background: var(--secondary-bg);
+    /* Same look as the blue page background (palette blue at 25% over black).
+       If you change that opacity, change this color to match. */
+    background: rgba(4, 74, 100, 0.25);
     border-radius: 0;
     border-top: 1.5px solid #FFA808;
 }
@@ -617,6 +620,7 @@ h1, h2, h3, h4, h5, h6 {
     width: 100%;
     border-radius: 8px;
     box-shadow: var(--shadow);
+    cursor: zoom-in; /* click to open the lightbox */
 }
 
 .carousel-btn {
@@ -662,7 +666,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .back-btn:hover {
-    background: var(--accent-color);
+    background: var(--secondary-color);
 }
 
 /* Responsive Design */
@@ -970,5 +974,238 @@ h1, h2, h3, h4, h5, h6 {
         right: 20px;
         width: 50px;
         height: 50px;
+    }
+}
+
+/* ========================================
+   PROJECTS WITH SEVERAL SECTIONS
+   (Supporting the Arts page)
+   ======================================== */
+.project-section {
+    margin-bottom: 5rem;
+}
+
+.project-section-title {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Four images in two columns */
+.image-grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.image-grid-2x2 .project-main-media {
+    margin-bottom: 0;
+}
+
+/* One square sliding carousel, centered */
+.single-carousel {
+    width: min(100%, 560px, 70vh);
+    margin: 0 auto 3rem;
+}
+
+.single-carousel .main-carousel-wrapper {
+    max-width: 100%;
+}
+
+.single-carousel .project-main-media {
+    position: relative;
+    margin-bottom: 0;
+}
+
+/* ========================================
+   PAGE-FLIP BOOK (the zine)
+   ======================================== */
+.flipbook {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    perspective: 2600px;
+    outline: none;
+}
+
+/* Before the script runs (or with scripts off), pages just stack */
+.flipbook > img {
+    width: 100%;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.flipbook-book {
+    position: relative;
+    width: 100%;
+    /* two pages wide; --page-ratio (page width / page height) is set by script.js */
+    aspect-ratio: calc(2 * var(--page-ratio, 0.77));
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.2, 1);
+    cursor: pointer;
+}
+
+/* Closed book: front cover alone, centered. Back cover alone, centered. */
+.flipbook-book.at-start { transform: translateX(-25%); }
+.flipbook-book.at-end   { transform: translateX(25%); }
+
+.flipbook-sheet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+
+.flipbook-sheet.flipped {
+    transform: rotateY(-180deg);
+}
+
+.flipbook-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    background: var(--secondary-bg);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.flipbook-face.back {
+    transform: rotateY(180deg);
+}
+
+.flipbook-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Soft shade next to the spine, like a real book */
+.flipbook-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 7%);
+}
+
+.flipbook-face.back::after {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 7%);
+}
+
+.flipbook-face.blank {
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Shown when a page image can't be found */
+.flipbook-face.missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 1rem;
+}
+
+.flipbook-face.missing img {
+    display: none;
+}
+
+.flipbook-face.missing::before {
+    content: attr(data-label);
+}
+
+.flipbook-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 1.5rem 0 3rem;
+}
+
+.flipbook-status {
+    min-width: 9rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.flipbook-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.flipbook-btn:hover:not(:disabled) {
+    transform: scale(1.2);
+}
+
+.flipbook-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+@media (max-width: 768px) {
+    .project-section-title {
+        font-size: 1.6rem;
+    }
+
+    .flipbook-sheet,
+    .flipbook-book {
+        transition-duration: 0.7s;
+    }
+}
+
+/* Carousel with the phone mock-up beside it */
+.carousel-with-mockup {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: stretch;
+    margin-bottom: 3rem;
+}
+
+.carousel-with-mockup .single-carousel {
+    width: min(100%, 70vh);
+    margin: 0 auto;
+}
+
+/* The mock-up takes its height from the carousel: it fills the same row
+   height and shrinks to fit, keeping its shape */
+.mockup-side {
+    position: relative;
+}
+
+.mockup-side img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .carousel-with-mockup {
+        grid-template-columns: 1fr;
+    }
+
+    /* stacked: show the mock-up at its natural shape below the carousel */
+    .mockup-side img {
+        position: static;
+        height: auto;
+        max-width: 100%;
     }
 }
